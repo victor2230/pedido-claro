@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedido Claro | Gestión de pedidos</title>
+<style>
+:root{font:16px system-ui;color:#172b35;background:#edf4f3;--accent:#075f54;--line:#cddedb}*{box-sizing:border-box}body{margin:0}header{background:#103c39;color:white;padding:2rem max(5vw,calc((100vw - 70rem)/2));}h1,h2,p{margin:0 0 .65rem}header p{color:#c3e6de;margin:0}main{max-width:72rem;margin:auto;padding:1.4rem;display:grid;gap:1.15rem}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.card,article{background:white;border:1px solid var(--line);border-radius:1rem;padding:1.1rem}.card strong{display:block;font-size:1.65rem;color:var(--accent)}form,.filters{display:flex;gap:.75rem;flex-wrap:wrap;align-items:end}label{display:grid;gap:.3rem;flex:1;min-width:8rem;font-size:.9rem;font-weight:650}input,select,button{font:inherit;border:1px solid #97b6b0;border-radius:.5rem;padding:.6rem;background:white;color:inherit;min-width:0}button{cursor:pointer}button[type=submit]{background:var(--accent);color:white;font-weight:700}.table{overflow:auto;margin-top:1rem}table{border-collapse:collapse;width:100%;min-width:38rem;text-align:left}th,td{padding:.7rem;border-bottom:1px solid var(--line)}th{background:#eff7f5;font-size:.85rem}td button{color:#8e3232}#notice{min-height:1.3rem;margin:.6rem 0 0;color:var(--accent)}@media(max-width:560px){.card{padding:.65rem;font-size:.78rem}.card strong{font-size:1.2rem}main{padding:.8rem}}
+</style>
+<header><h1>Pedido Claro</h1><p>Gestión de pedidos para una tienda pequeña</p></header>
+<main>
+<section class="summary" aria-label="Resumen de pedidos">
+<div class="card">Pedidos activos<strong id="active"></strong></div><div class="card">Entregados<strong id="done"></strong></div><div class="card">Ventas entregadas<strong id="revenue"></strong></div>
+</section>
+<article>
+<h2>Registrar pedido</h2>
+<form id="form">
+<label>Cliente<input name="customer" maxlength="70" required></label>
+<label>Producto<input name="product" maxlength="70" required></label>
+<label>Cantidad<input name="quantity" type="number" min="1" max="999" step="1" value="1" required></label>
+<label>Precio unitario (S/)<input name="price" type="number" min=".01" max="99999" step=".01" required></label>
+<button type="submit">Agregar pedido</button>
+</form>
+<p id="notice" role="status"></p>
+</article>
+<article>
+<h2>Pedidos</h2>
+<div class="filters"><label>Buscar por cliente o producto<input id="query" type="search"></label><label>Filtrar por estado<select id="filter"><option value="">Todos</option><option>Pendiente</option><option>En preparación</option><option>Entregado</option></select></label></div>
+<div class="table"><table><thead><tr><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="empty" hidden>Sin pedidos para mostrar.</p>
+</article></main>
+<script>
+const get = id => document.getElementById(id);
+const key = 'pedido-claro-v1';
+const states = ['Pendiente', 'En preparación', 'Entregado'];
+const money = cents => new Intl.NumberFormat('es-PE', { style:'currency', currency:'PEN' }).format(cents / 100);
+function initialOrders() {
+  try {
+    const stored = localStorage.getItem(key);
+    if (stored) return JSON.parse(stored);
+  } catch { /* El panel también funciona en memoria. */ }
+  return [
+    { id:'sample-1', customer:'Cliente de muestra A', product:'Pijama corta', quantity:2, cents:4500, status:states[0] },
+    { id:'sample-2', customer:'Cliente de muestra B', product:'Bata', quantity:1, cents:6500, status:states[2] }
+  ];
+}
+let orders = initialOrders();
+function save(next, message) {
+  orders = next;
+  try { localStorage.setItem(key, JSON.stringify(orders)); }
+  catch { message += ' El navegador no pudo guardar el cambio para la próxima visita.'; }
+  get('notice').textContent = message;
+  render();
+}
+function render() {
+  const delivered = orders.filter(order => order.status === states[2]);
+  get('active').textContent = orders.length - delivered.length;
+  get('done').textContent = delivered.length;
+  get('revenue').textContent = money(delivered.reduce((total, order) => total + order.cents * order.quantity, 0));
+  const query = get('query').value.trim().toLowerCase();
+  const filter = get('filter').value;
+  const visible = orders.filter(order =>
+    (!filter || order.status === filter) &&
+    [order.customer, order.product].some(value => value.toLowerCase().includes(query)));
+  const rows = visible.map(order => {
+    const row = document.createElement('tr');
+    for (const value of [order.customer, order.product, order.quantity, money(order.quantity * order.cents)]) {
+      row.insertCell().textContent = value;
+    }
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', 'Estado del pedido de ' + order.customer);
+    for (const state of states) select.add(new Option(state, state, false, order.status === state));
+    select.addEventListener('change', () => {
+      save(orders.map(item => item.id === order.id ? { ...item, status:select.value } : item), 'Estado actualizado.');
+      const updated = [...get('rows').querySelectorAll('select')].find(item => item.dataset.id === order.id);
+      (updated || get('filter')).focus();
+    });
+    select.dataset.id = order.id;
+    row.insertCell().append(select);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Eliminar';
+    button.setAttribute('aria-label', 'Eliminar pedido de ' + order.customer);
+    button.addEventListener('click', () => {
+      if (confirm('¿Eliminar este pedido?')) {
+        save(orders.filter(item => item.id !== order.id), 'Pedido eliminado.');
+        get('query').focus();
+      }
+    });
+    row.insertCell().append(button);
+    return row;
+  });
+  get('rows').replaceChildren(...rows);
+  get('empty').hidden = visible.length !== 0;
+}
+get('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const fields = new FormData(form);
+  const customer = fields.get('customer').trim();
+  const product = fields.get('product').trim();
+  if (!customer || !product) {
+    get('notice').textContent = 'Escribe un cliente y un producto.';
+    return;
+  }
+  const order = {
+    id:globalThis.crypto?.randomUUID?.() ?? String(Date.now()) + '-' + Math.random(),
+    customer, product, quantity:Number(fields.get('quantity')),
+    cents:Math.round(Number(fields.get('price')) * 100), status:states[0]
+  };
+  form.reset();
+  get('query').value = '';
+  get('filter').value = '';
+  save([order, ...orders], 'Pedido registrado.');
+  form.elements.customer.focus();
+});
+get('query').addEventListener('input', render);
+get('filter').addEventListener('change', render);
+render();
+</script>
+</html>
