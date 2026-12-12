@@ -4,30 +4,76 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pedido Claro | Gestión de pedidos</title>
 <style>
-:root{font:16px system-ui;color:#172b35;background:#edf4f3;--accent:#075f54;--line:#cddedb}*{box-sizing:border-box}body{margin:0}header{background:#103c39;color:white;padding:2rem max(5vw,calc((100vw - 70rem)/2));}h1,h2,p{margin:0 0 .65rem}header p{color:#c3e6de;margin:0}main{max-width:72rem;margin:auto;padding:1.4rem;display:grid;gap:1.15rem}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.card,article{background:white;border:1px solid var(--line);border-radius:1rem;padding:1.1rem}.card strong{display:block;font-size:1.65rem;color:var(--accent)}form,.filters{display:flex;gap:.75rem;flex-wrap:wrap;align-items:end}label{display:grid;gap:.3rem;flex:1;min-width:8rem;font-size:.9rem;font-weight:650}input,select,button{font:inherit;border:1px solid #97b6b0;border-radius:.5rem;padding:.6rem;background:white;color:inherit;min-width:0}button{cursor:pointer}button[type=submit]{background:var(--accent);color:white;font-weight:700}.table{overflow:auto;margin-top:1rem}table{border-collapse:collapse;width:100%;min-width:38rem;text-align:left}th,td{padding:.7rem;border-bottom:1px solid var(--line)}th{background:#eff7f5;font-size:.85rem}td button{color:#8e3232}#notice{min-height:1.3rem;margin:.6rem 0 0;color:var(--accent)}@media(max-width:560px){.card{padding:.65rem;font-size:.78rem}.card strong{font-size:1.2rem}main{padding:.8rem}}
+:root{font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#202539;background:#f3f4fa;--ink:#202539;--muted:#555e74;--accent:#543bc6;--line:#e0e3ee}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}h1,h2,p{margin:0}button,select{cursor:pointer}
+.hero{background:radial-gradient(ellipse at 87% 0%,#5445a4 0%,transparent 55%),#211b43;color:white;padding:1.25rem max(1.25rem,calc((100vw - 74rem)/2)) 4rem}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:700}.brand-mark{display:grid;place-items:center;width:2.35rem;height:2.35rem;border-radius:.8rem;background:#a998ff;color:#231747;font-size:1.25rem}
+.hero-content{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-top:2.2rem}.hero h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.1;letter-spacing:-.055em}.hero p{margin-top:.65rem;color:#ded9fa}.hero a{flex:none;background:#fff;color:#352271;padding:.65rem 1rem;border-radius:.75rem;font-weight:700;text-decoration:none}
+main{max-width:76.5rem;margin:-2rem auto 0;padding:0 1.25rem 1.25rem;display:grid;gap:1.1rem}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.card,article{background:#fff;border:1px solid var(--line);border-radius:1rem;box-shadow:0 9px 24px #2420480b;padding:1.15rem}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.8rem;color:var(--muted);font-size:.88rem;font-weight:650}.card strong{display:block;color:var(--ink);font-size:clamp(1.25rem,3vw,2rem);line-height:1.2;letter-spacing:-.04em;margin-top:.22rem}
+.icon{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:.85rem;background:#eeebff;color:#5039b9;font-size:1.28rem}.card:nth-child(2) .icon{background:#def5ec;color:#08654d}.card:nth-child(3) .icon{background:#ffe9d8;color:#924412}
+.workspace{display:grid;grid-template-columns:minmax(15rem,1fr) minmax(0,2.5fr);gap:1rem;align-items:start}.workspace article{min-width:0}
+h2{font-size:1.2rem;letter-spacing:-.025em}.intro{font-size:.88rem;color:var(--muted);margin:.25rem 0 1rem}form{display:grid;gap:.85rem}.fields,.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.filters{grid-template-columns:minmax(0,2fr) minmax(8rem,1fr)}
+label{display:grid;gap:.28rem;font-size:.83rem;font-weight:650;min-width:0}input,select,button{border:1px solid #cbd1e2;border-radius:.65rem;padding:.58rem .65rem;color:inherit;background:#fff;width:100%;min-width:0}
+input::placeholder{color:#657088}button[type=submit]{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}
+:where(a,button,input,select):focus-visible{outline:3px solid #8169f4;outline-offset:3px}
+.table{overflow:auto;margin-top:1rem;border:1px solid var(--line);border-radius:.72rem}table{border-collapse:collapse;width:100%;min-width:37rem;text-align:left;font-size:.86rem}th,td{padding:.65rem;border-bottom:1px solid var(--line)}th{background:#f3f2fb;color:#454663;white-space:nowrap}tbody tr:last-child td{border-bottom:0}td:nth-child(4){white-space:nowrap;font-variant-numeric:tabular-nums}td select{font-weight:650;min-width:8.5rem;font-size:.78rem}
+td select[data-status="Pendiente"]{background:#fff3d8;color:#744600;border-color:#f0d795}td select[data-status="En preparación"]{background:#eeebff;color:#4933a4;border-color:#d8d0fa}td select[data-status="Entregado"]{background:#e1f5ec;color:#12604b;border-color:#badfce}
+td button{color:#922e49;width:auto;font-size:.78rem}
+#notice{font-size:.87rem;color:#135e4d;margin-top:.65rem}#notice:empty{display:none}#empty{margin:.85rem 0 0;color:var(--muted);font-size:.9rem}footer{max-width:76.5rem;margin:0 auto;padding:.2rem 1.25rem 1.5rem;color:var(--muted);font-size:.84rem}
+@media(prefers-reduced-motion:no-preference){
+  .hero-content,.summary,.workspace{animation:appear .45s ease-out both}.summary{animation-delay:.06s}.workspace{animation-delay:.12s}#notice:not(:empty){animation:appear .22s ease-out}
+  button,.hero a,.card,tbody tr{transition:background-color .18s,box-shadow .18s,transform .18s}button[type=submit]:hover{background:#432da8}.hero a:hover{transform:translateY(-2px)}.card:hover{box-shadow:0 10px 27px #24204818}tbody tr:hover{background:#f8f8fd}td button:hover{background:#fff0f3}
+  @keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}}
+@media(max-width:570px){.hero-content{display:block}.hero a{display:inline-block;margin-top:.9rem}.summary{gap:.45rem}.card{grid-template-columns:1fr;gap:.35rem;padding:.62rem;font-size:.74rem}.card .icon{width:1.75rem;height:1.75rem;font-size:.94rem}.card strong{font-size:1rem}.filters{grid-template-columns:1fr}main{padding-inline:.75rem}}
 </style>
-<header><h1>Pedido Claro</h1><p>Gestión de pedidos para una tienda pequeña</p></header>
+<header class="hero">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">▤</span> Pedido Claro</div>
+  <div class="hero-content">
+    <div><h1>Panel de pedidos</h1><p>Registra ventas y sigue cada pedido hasta su entrega.</p></div>
+    <a href="#registro">+ Nuevo pedido</a>
+  </div>
+</header>
 <main>
-<section class="summary" aria-label="Resumen de pedidos">
-<div class="card">Pedidos activos<strong id="active"></strong></div><div class="card">Entregados<strong id="done"></strong></div><div class="card">Ventas entregadas<strong id="revenue"></strong></div>
-</section>
-<article>
-<h2>Registrar pedido</h2>
-<form id="form">
-<label>Cliente<input name="customer" maxlength="70" required></label>
-<label>Producto<input name="product" maxlength="70" required></label>
-<label>Cantidad<input name="quantity" type="number" min="1" max="999" step="1" value="1" required></label>
-<label>Precio unitario (S/)<input name="price" type="number" min=".01" max="99999" step=".01" required></label>
-<button type="submit">Agregar pedido</button>
-</form>
-<p id="notice" role="status"></p>
-</article>
-<article>
-<h2>Pedidos</h2>
-<div class="filters"><label>Buscar por cliente o producto<input id="query" type="search"></label><label>Filtrar por estado<select id="filter"><option value="">Todos</option><option>Pendiente</option><option>En preparación</option><option>Entregado</option></select></label></div>
-<div class="table"><table><thead><tr><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Estado</th><th>Acción</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p id="empty" hidden>Sin pedidos para mostrar.</p>
-</article></main>
+  <section class="summary" aria-label="Resumen de pedidos">
+    <div class="card"><span class="icon" aria-hidden="true">▤</span><div>Pedidos activos<strong id="active"></strong></div></div>
+    <div class="card"><span class="icon" aria-hidden="true">✓</span><div>Entregados<strong id="done"></strong></div></div>
+    <div class="card"><span class="icon" aria-hidden="true">S/</span><div>Ventas entregadas<strong id="revenue"></strong></div></div>
+  </section>
+  <div class="workspace">
+    <article id="registro">
+      <h2>Registrar pedido</h2>
+      <p class="intro">Completa los datos de la venta.</p>
+      <form id="form">
+        <label>Cliente<input name="customer" maxlength="70" placeholder="Nombre del cliente" required></label>
+        <label>Producto<input name="product" maxlength="70" placeholder="Nombre del producto" required></label>
+        <div class="fields">
+          <label>Cantidad<input name="quantity" type="number" min="1" max="999" step="1" value="1" required></label>
+          <label>Precio unitario (S/)<input name="price" type="number" min=".01" max="99999" step=".01" placeholder="0.00" required></label>
+        </div>
+        <button type="submit">Agregar pedido</button>
+      </form>
+      <p id="notice" role="status"></p>
+    </article>
+    <article>
+      <h2>Pedidos</h2>
+      <p class="intro" id="results" aria-live="polite"></p>
+      <div class="filters">
+        <label>Buscar<input id="query" type="search" placeholder="Cliente o producto"></label>
+        <label>Estado<select id="filter"><option value="">Todos</option><option>Pendiente</option><option>En preparación</option><option>Entregado</option></select></label>
+      </div>
+      <div class="table" role="region" aria-label="Tabla de pedidos" tabindex="0">
+        <table><thead><tr><th scope="col">Cliente</th><th scope="col">Producto</th><th scope="col">Cant.</th><th scope="col">Total</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <p id="empty" hidden>Sin pedidos para mostrar.</p>
+    </article>
+  </div>
+</main>
+<footer>Demo de portafolio · Los pedidos se guardan en este navegador.</footer>
 <script>
 const get = id => document.getElementById(id);
 const key = 'pedido-claro-v1';
@@ -75,6 +121,7 @@ function render() {
       (updated || get('filter')).focus();
     });
     select.dataset.id = order.id;
+    select.dataset.status = order.status;
     row.insertCell().append(select);
     const button = document.createElement('button');
     button.type = 'button';
@@ -91,6 +138,7 @@ function render() {
   });
   get('rows').replaceChildren(...rows);
   get('empty').hidden = visible.length !== 0;
+  get('results').textContent = visible.length + ' de ' + orders.length + ' pedidos';
 }
 get('form').addEventListener('submit', event => {
   event.preventDefault();
@@ -115,6 +163,9 @@ get('form').addEventListener('submit', event => {
 });
 get('query').addEventListener('input', render);
 get('filter').addEventListener('change', render);
+document.querySelector('.hero a').addEventListener('click', () => {
+  get('form').elements.customer.focus({ preventScroll:true });
+});
 render();
 </script>
 </html>
